@@ -26,6 +26,7 @@ docs/
 /scripts/ig_scraper/*.csv
 /scripts/ig_scraper/*.csv.lock
 /scripts/ig_scraper/ig_profile_html/
+/scripts/ig_scraper/apify_recovered/
 
 # Model checkpoints and large outputs
 checkpoints/

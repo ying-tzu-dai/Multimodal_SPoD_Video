@@ -21,6 +21,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 SCRAPER_DIR = Path(__file__).resolve().parent
 RESULT_CSV = SCRAPER_DIR.parents[1] / "data" / "ig_brand_info.csv"
+PROFILE_STATE_CSV = SCRAPER_DIR / "ig_brand_info.state.csv"
 BROWSER_STATE = SCRAPER_DIR / ".ig_browser_state.json"
 HANDLE = re.compile(r"[a-z0-9_.]{1,30}", re.ASCII)
 NUMBER = r"(?:[0-9]{1,3}(?:[, ][0-9]{3})+|[0-9]+)(?:\.[0-9]+)?\s*[kKmMbB萬万億亿]?"
@@ -36,13 +37,31 @@ COUNT_KEYS = {
     "posts": ("all_media_count", "media_count", "edge_owner_to_timeline_media"),
 }
 CATEGORY_KEYS = ("business_category_name", "category_name", "category_label", "category")
-PROFILE_KEYS = set(CATEGORY_KEYS).union(*COUNT_KEYS.values())
+BIO_KEYS = ("biography", "biography_text")
+STRUCTURED_PROFILE_FIELDS = {
+    "profile_name": ("full_name", "display_name"),
+    "profile_text": BIO_KEYS,
+    "category": CATEGORY_KEYS,
+}
+PROFILE_KEYS = set().union(*STRUCTURED_PROFILE_FIELDS.values(), *COUNT_KEYS.values())
+PROFILE_FIELDS = tuple(STRUCTURED_PROFILE_FIELDS)
+RESULT_FIELDS = ("brand_id", *LABELS, *PROFILE_FIELDS, "profile_checked_at")
+ENRICH_FIELDS = (*PROFILE_FIELDS, *LABELS)
+FIELD_ALIASES = {
+    "profile_name": ("full_name", "fullName", "display_name"),
+    "profile_text": ("biography", "biography_text"),
+    "category": ("brand_category", "business_category", "businessCategoryName", "category_name"),
+}
 FIELDS = (
-    "brand_id", "followers", "followees", "posts", "brand_category",
+    *RESULT_FIELDS,
     *(f"{metric}_{suffix}" for metric in LABELS for suffix in ("raw", "is_exact", "source")),
-    "category_source", "scraped_at", "status", "detail", "apify_status",
+    *(f"{field}_source" for field in PROFILE_FIELDS),
+    "scraped_at", "status", "detail", "apify_status",
+    "profile_check_source", "profile_check_status", "profile_check_detail", "profile_check_fields",
 )
 APIFY_COUNTS = {"followers": "followersCount", "followees": "followsCount", "posts": "postsCount"}
+APIFY_PROFILE_FIELDS = {"profile_name": "fullName", "profile_text": "biography", "category": "businessCategoryName"}
+APIFY_ARCHIVES = (SCRAPER_DIR / "ig_apify.csv", SCRAPER_DIR / "ig_apify_next.csv")
 INSTAGRAM_HOSTS = {"instagram.com", "www.instagram.com"}
 INSTAGRAM = "https://www.instagram.com"
 STOP_STATUSES = {"login_required", "restricted", "rate_limited", "request_error"}
@@ -54,6 +73,11 @@ def normalize_handle(value):
 
 def normalized_text(value):
     return unicodedata.normalize("NFKC", value)
+
+
+def optional_text(value):
+    text = value.strip() if isinstance(value, str) else ""
+    return "" if text.lower() == "null" else text
 
 
 def parse_count(raw):
@@ -91,14 +115,14 @@ class ProfileHTML(HTMLParser):
         elif tag == "link" and attrs.get("rel") == "canonical":
             self.canonical = attrs.get("href") or ""
         elif tag == "script":
-            self.json_script = attrs.get("type") == "application/json"
+            self.json_script = attrs.get("type") in {"application/json", "application/ld+json"}
 
     def handle_endtag(self, tag):
         if tag == "script":
             self.json_script = False
 
     def handle_data(self, data):
-        if self.json_script and '"username"' in data:
+        if self.json_script and any(key in data for key in ('"username"', '"ProfilePage"', '"Person"', '"Organization"')):
             self.scripts.append(data)
 
 
@@ -114,6 +138,11 @@ def profile_objects(scripts, brand):
                 username = value.get("username")
                 if isinstance(username, str) and username.lower() == brand and PROFILE_KEYS.intersection(value):
                     yield value
+                if value.get("@type") in ("Person", "Organization") and isinstance(value.get("url"), str):
+                    if profile_handle(value["url"]) == brand:
+                        profile = {"full_name": value.get("name"), "biography": value.get("description")}
+                        if any(optional_text(text) for text in profile.values()):
+                            yield profile
                 pending.extend(reversed(value.values()))
             elif isinstance(value, list):
                 pending.extend(reversed(value))
@@ -127,6 +156,19 @@ def structured_count(profile, metric):
         if type(count) is int and count >= 0:
             return count
     return None
+
+
+def structured_profile_fields(profiles, source):
+    fields = {}
+    for field, keys in STRUCTURED_PROFILE_FIELDS.items():
+        value = next(
+            (value for profile in profiles for key in keys if (value := optional_text(profile.get(key)))),
+            "",
+        )
+        if value:
+            fields[field] = value
+            fields[f"{field}_source"] = source
+    return fields
 
 
 def has_counts(row):
@@ -149,9 +191,23 @@ def extract_profile(document, brand, source):
     og_url = page.meta.get("og:url") or page.canonical
     description = page.meta.get("og:description") or page.meta.get("description") or ""
     description_handle = re.search(r"\(@([a-z0-9_.]+)\)\s*$", description, re.I | re.ASCII)
+    title = re.fullmatch(
+        r"(?P<name>.+?)\s+\(@(?P<handle>[a-z0-9_.]+)\)\s*[•·]\s*Instagram photos and videos",
+        page.meta.get("og:title", ""), re.IGNORECASE,
+    )
+    bio_description = re.fullmatch(
+        r'(?P<summary>.*?)\s-\s.*?\(@(?P<handle>[a-z0-9_.]+)\) on Instagram:\s*"(?P<bio>.*)"\s*',
+        page.meta.get("description") or "", re.IGNORECASE | re.DOTALL,
+    )
+    if bio_description and not all(count_from_text(bio_description["summary"], metric) for metric in LABELS):
+        bio_description = None
     identity = profile_handle(og_url)
     if not identity and description_handle:
         identity = description_handle[1].lower()
+    if not identity and bio_description:
+        identity = bio_description["handle"].lower()
+    if not identity and title:
+        identity = title["handle"].lower()
     if identity and identity != brand:
         return {"status": "profile_mismatch", "detail": f"HTML identifies @{identity}"}
     if not identity and not profiles:
@@ -179,15 +235,14 @@ def extract_profile(document, brand, source):
                 f"{metric}_source": f"{source}_{method}",
             })
 
-    for profile in profiles:
-        category = next(
-            (profile[key].strip() for key in CATEGORY_KEYS
-             if isinstance(profile.get(key), str) and profile[key].strip()),
-            "",
-        )
-        if category:
-            result.update(brand_category=category, category_source=f"{source}_json")
-            break
+    result.update(structured_profile_fields(profiles, f"{source}_json"))
+    if "profile_name" not in result and title and title["handle"].lower() == brand:
+        if name := optional_text(title["name"]):
+            result.update(profile_name=name, profile_name_source=f"{source}_meta")
+    if "profile_text" not in result and bio_description and bio_description["handle"].lower() == brand:
+        # Instagram's profile-specific meta description quotes the bio after the handle.
+        if bio := optional_text(bio_description["bio"]):
+            result.update(profile_text=bio, profile_text_source=f"{source}_meta")
 
     if not result:
         return {"status": "profile_unreadable", "detail": "Matching profile has no supported fields"}
@@ -366,18 +421,58 @@ def read_rows(path, required):
         return fields, list(reader)
 
 
+def normalize_results(fields, existing):
+    aliases = {alias for options in FIELD_ALIASES.values() for alias in options}
+    columns = tuple(dict.fromkeys((*FIELDS, *(name for name in fields if name not in aliases))))
+    results = {}
+    for original in existing:
+        brand = normalize_handle(original["brand_id"])
+        if not HANDLE.fullmatch(brand) or brand in {".", ".."} or None in original:
+            raise ValueError(f"Invalid result CSV row for {original['brand_id']!r}")
+        row = {key: value for key, value in original.items() if key not in aliases}
+        row["brand_id"] = brand
+        for field, options in FIELD_ALIASES.items():
+            values = {value for key in (field, *options) if (value := optional_text(original.get(key)))}
+            if len(values) > 1:
+                raise ValueError(f"Conflicting {field} values for @{brand}")
+            row[field] = next(iter(values), "")
+            if row[field] and not row.get(f"{field}_source"):
+                row[f"{field}_source"] = "previous_csv"
+        for metric in LABELS:
+            if raw := optional_text(row.get(metric)):
+                count, exact = parse_count(raw)
+                if count is None:
+                    raise ValueError(f"Invalid {metric} count for @{brand}: {raw!r}")
+                row[metric] = str(count)
+                if not row.get(f"{metric}_raw"):
+                    row[f"{metric}_raw"] = raw
+                if not row.get(f"{metric}_is_exact"):
+                    _, raw_exact = parse_count(row[f"{metric}_raw"])
+                    row[f"{metric}_is_exact"] = str(exact if raw_exact is None else raw_exact)
+            elif metric in row:
+                row[metric] = ""
+        previous = results.setdefault(brand, {})
+        for field, value in row.items():
+            if value not in (None, ""):
+                if previous.get(field) not in (None, "", value):
+                    raise ValueError(f"Conflicting duplicate {field} values for @{brand}")
+                previous[field] = value
+    return columns, results
+
+
 def read_categories(path):
     fields, rows = read_rows(path, ())
-    if {"brand_id", "brand_category"}.issubset(fields):
-        handle_field, category_field, source = "brand_id", "brand_category", "provided_csv"
+    if "brand_id" in fields and ("category" in fields or "brand_category" in fields):
+        handle_field, source = "brand_id", "provided_csv"
+        category_field = "category" if "category" in fields else "brand_category"
     elif {"username", "businessCategoryName"}.issubset(fields):
         handle_field, category_field, source = "username", "businessCategoryName", "apify_csv"
     else:
-        raise ValueError(f"{path} must contain brand_id and brand_category or username and businessCategoryName")
+        raise ValueError(f"{path} must contain brand_id and category or username and businessCategoryName")
     categories = {}
     for row in rows:
         brand = normalize_handle(row[handle_field])
-        category = (row[category_field] or "").strip()
+        category = optional_text(row[category_field])
         if brand and category:
             if brand in categories and categories[brand] != category:
                 raise ValueError(f"{path} contains conflicting categories for @{brand}")
@@ -385,19 +480,46 @@ def read_categories(path):
     return categories, source
 
 
-def save_results(path, fields, results):
+def write_csv(path, fields, rows):
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8-sig", newline="", dir=path.parent, delete=False,
     ) as stream:
         temporary = Path(stream.name)
         try:
-            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
             writer.writeheader()
-            writer.writerows(results.values())
+            writer.writerows(rows)
             stream.flush()
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)
+
+
+def save_results(path, fields, results):
+    if path.resolve() == RESULT_CSV.resolve():
+        metadata = tuple(field for field in fields if field not in RESULT_FIELDS)
+        # Save check metadata first. Its timestamp must match the published row on reload.
+        write_csv(PROFILE_STATE_CSV, ("brand_id", "profile_checked_at", *metadata), results.values())
+        fields = RESULT_FIELDS
+    write_csv(path, fields, results.values())
+
+
+def load_results(path):
+    if not path.exists() or not path.stat().st_size:
+        return (), FIELDS, {}
+    csv_fields, rows = read_rows(path, ("brand_id",))
+    fields = csv_fields
+    if path.resolve() == RESULT_CSV.resolve() and csv_fields == RESULT_FIELDS and PROFILE_STATE_CSV.is_file():
+        state_fields, states = read_rows(PROFILE_STATE_CSV, ("brand_id", "profile_checked_at"))
+        metadata = tuple(field for field in state_fields if field not in RESULT_FIELDS)
+        fields = (*csv_fields, *metadata)
+        by_brand = {state["brand_id"]: state for state in states}
+        for row in rows:
+            state = by_brand.get(row["brand_id"])
+            if state and state["profile_checked_at"] == row["profile_checked_at"]:
+                row.update({field: state[field] for field in metadata})
+    normalized_fields, results = normalize_results(fields, rows)
+    return csv_fields, normalized_fields, results
 
 
 def merge_result(previous, acquired):
@@ -407,7 +529,7 @@ def merge_result(previous, acquired):
         any(metric in acquired for metric in LABELS)
         or previous.get("status") in (None, "", "success", "partial")
     ):
-        result["status"] = "success" if has_counts(result) and result.get("brand_category") else "partial"
+        result["status"] = "success" if has_counts(result) and result.get("category") else "partial"
         result["detail"] = ""
     return result
 
@@ -422,7 +544,7 @@ def export_apify_input(args, brands, results):
         if row.get("apify_status") == "not_found":
             continue
         if not has_counts(row) or (
-            args.include_missing_category and not row.get("brand_category") and row.get("apify_status") != "success"
+            args.include_missing_category and not row.get("category") and row.get("apify_status") != "success"
         ):
             pending.append(brand)
     json.dump({"usernames": pending[:args.limit], "includeAboutSection": False}, sys.stdout, indent=2)
@@ -430,10 +552,10 @@ def export_apify_input(args, brands, results):
     return 0
 
 
-def import_apify_results(path, output, fields, brands, results):
+def merge_apify_archive(path, brands, results):
     headers, incoming = read_rows(path, ("username",))
-    if not set(APIFY_COUNTS.values()).issubset(headers) and "error" not in headers:
-        raise ValueError(f"{path} must contain the Apify counts or error columns")
+    if not set(headers).intersection((*APIFY_COUNTS.values(), *APIFY_PROFILE_FIELDS.values(), "error")):
+        raise ValueError(f"{path} must contain Apify profile fields or an error column")
     allowed = set(brands)
     changed = set()
     not_found = set()
@@ -465,48 +587,81 @@ def import_apify_results(path, output, fields, brands, results):
                         metric: count, f"{metric}_raw": raw, f"{metric}_is_exact": exact,
                         f"{metric}_source": "apify_csv",
                     })
-        category = (record.get("businessCategoryName") or "").strip()
-        if category and category.lower() != "null":
-            has_provider_data = True
-            if not previous.get("brand_category"):
-                acquired.update(brand_category=category, category_source="apify_csv")
+        for field, column in APIFY_PROFILE_FIELDS.items():
+            if value := optional_text(record.get(column)):
+                has_provider_data = True
+                if not previous.get(field):
+                    acquired.update({field: value, f"{field}_source": "apify_csv"})
         if has_provider_data and (acquired or previous.get("apify_status") != "success"):
             results[brand] = merge_result(previous, acquired)
             results[brand]["apify_status"] = "success"
             changed.add(brand)
+    return changed, not_found, unmatched
+
+
+def import_apify_results(paths, output, fields, brands, results):
+    before = {field: sum(bool(row.get(field)) for row in results.values()) for field in PROFILE_FIELDS}
+    changed = set()
+    not_found = set()
+    unmatched = 0
+    for path in paths:
+        file_changes, file_not_found, file_unmatched = merge_apify_archive(path, brands, results)
+        changed.update(file_changes)
+        not_found.update(file_not_found)
+        unmatched += file_unmatched
     if changed:
         save_results(output, fields, results)
+    filled = {field: sum(bool(row.get(field)) for row in results.values()) - before[field] for field in PROFILE_FIELDS}
     with_counts = sum(has_counts(results[brand]) for brand in changed)
-    with_category = sum(bool(results[brand].get("brand_category")) for brand in changed)
+    with_category = sum(bool(results[brand].get("category")) for brand in changed)
     print(
-        f"Updated profiles: {len(changed)} | With all counts: {with_counts} | "
+        f"Imported files: {len(paths)} | Updated profiles: {len(changed)} | With all counts: {with_counts} | "
         f"With a category: {with_category} | Apify not found: {len(not_found)} | "
         f"Unmatched CSV rows: {unmatched} | Output: {output}"
+    )
+    print(
+        f"Filled profile names: {filled['profile_name']} | "
+        f"Profile text: {filled['profile_text']} | Categories: {filled['category']}"
     )
     return 0
 
 
-def collect(args, brands):
-    fields, existing = (
-        read_rows(args.output, ("brand_id",))
-        if args.output.exists() and args.output.stat().st_size else ((), [])
+def clean_dataset(output, fields, brands, results):
+    for brand in brands:
+        results.setdefault(brand, {"brand_id": brand})
+    for archive in APIFY_ARCHIVES:
+        if archive.is_file():
+            merge_apify_archive(archive, brands, results)
+    save_results(output, fields, results)
+    counts = {field: sum(bool(row.get(field)) for row in results.values()) for field in PROFILE_FIELDS}
+    print(
+        f"Rows: {len(results)} | Profile names: {counts['profile_name']} | Profile text: {counts['profile_text']} | "
+        f"Categories: {counts['category']} | Output: {output}"
     )
-    fields = tuple(dict.fromkeys((*FIELDS, *fields)))
-    results = {normalize_handle(row["brand_id"]): row for row in existing if normalize_handle(row["brand_id"])}
+    return 0
+
+
+def profile_check_source(args):
+    if args.offline:
+        return "saved_html"
+    return "browser" if args.browser_state else "public_html"
+
+
+def collect(args, brands):
+    old_fields, fields, results = load_results(args.output)
+    if args.clean_data:
+        return clean_dataset(args.output, fields, brands, results)
     if args.export_apify:
         return export_apify_input(args, brands, results)
     if args.import_apify:
         return import_apify_results(args.import_apify, args.output, fields, brands, results)
-    updated = False
-    for row in results.values():
-        if not row.get("brand_category") and row.get("business_category"):
-            row.update(brand_category=row["business_category"], category_source="previous_csv")
-            updated = True
+    output_fields = RESULT_FIELDS if args.output.resolve() == RESULT_CSV.resolve() else fields
+    updated = old_fields != output_fields
     if args.categories:
         categories, source = read_categories(args.categories)
         for brand in brands:
             if brand in categories:
-                acquired = {"brand_category": categories[brand], "category_source": source}
+                acquired = {"category": categories[brand], "category_source": source}
                 results[brand] = merge_result(results.get(brand, {"brand_id": brand}), acquired)
                 updated = True
     if updated:
@@ -514,21 +669,39 @@ def collect(args, brands):
 
     pending = []
     missing = 0
+    source = profile_check_source(args)
     for brand in brands:
         row = results.get(brand, {})
+        if args.enrich_profiles and not args.refresh:
+            missing_fields = {field for field in ENRICH_FIELDS if row.get(field) in (None, "")}
+            if not missing_fields:
+                continue
+            checked_fields = (row.get("profile_check_fields") or "profile_text,category").split(",")
+            if (
+                not args.offline and row.get("profile_check_source") == source
+                and row.get("profile_check_status") in {"complete", "partial", "not_visible", "not_found"}
+                and missing_fields.issubset(checked_fields)
+            ):
+                continue
         if args.offline:
-            if not args.refresh and has_counts(row) and row.get("brand_category"):
+            if not (args.refresh or args.enrich_profiles) and has_counts(row) and row.get("category"):
                 continue
             if not (args.html_dir / f"{brand}.html").is_file():
                 missing += 1
                 continue
-        elif not args.refresh and (has_counts(row) or row.get("status") == "not_found"):
+        elif not (args.refresh or args.enrich_profiles) and (has_counts(row) or row.get("status") == "not_found"):
             continue
         pending.append(brand)
 
     if not (args.offline or args.refresh or args.brand):
-        # Try new profiles first so a previously blocked profile cannot stall every batch.
-        pending.sort(key=results.__contains__)
+        if args.enrich_profiles:
+            # Defer earlier unreadable pages so restarting can reach other accounts.
+            pending.sort(key=lambda brand: (
+                results.get(brand, {}).get("profile_check_source") == source
+                and results[brand].get("profile_check_status") == "profile_unreadable"
+            ))
+        else:
+            pending.sort(key=results.__contains__)
     pending = pending[:args.limit]
     print(f"Brand IDs: {len(brands)} | This run: {len(pending)} | Missing saved HTML: {missing}", flush=True)
     if args.browser_state and pending:
@@ -543,8 +716,10 @@ def collect(args, brands):
 
 def collect_batch(args, fields, results, pending, fetch):
     statuses = Counter()
+    filled = Counter()
     unreadable = 0
     stopped = False
+    source = profile_check_source(args)
     for index, brand in enumerate(pending):
         previous = results.get(brand, {"brand_id": brand})
         if args.offline:
@@ -553,20 +728,45 @@ def collect_batch(args, fields, results, pending, fetch):
                 acquired = extract_profile(path.read_text(encoding="utf-8-sig", errors="replace"), brand, "saved_html")
             except OSError as error:
                 acquired = {"status": "read_error", "detail": str(error)}
-            if not args.refresh and has_counts(previous) and "status" not in acquired:
-                acquired = {key: acquired[key] for key in ("brand_category", "category_source") if key in acquired}
+            if not (args.refresh or args.enrich_profiles) and has_counts(previous) and "status" not in acquired:
+                allowed = (*PROFILE_FIELDS, *(f"{field}_source" for field in PROFILE_FIELDS))
+                acquired = {key: acquired[key] for key in allowed if key in acquired}
         else:
             acquired = fetch(brand)
 
-        if any(metric in acquired for metric in LABELS):
-            acquired["scraped_at"] = datetime.now(timezone.utc).isoformat()
-        row = merge_result(previous, acquired)
+        observed_at = datetime.now(timezone.utc).isoformat()
+        if args.enrich_profiles:
+            row = previous.copy()
+            for field in ENRICH_FIELDS:
+                if row.get(field) in (None, "") and acquired.get(field) not in (None, ""):
+                    row[field] = acquired[field]
+                    row[f"{field}_source"] = acquired[f"{field}_source"]
+                    if field in LABELS:
+                        row[f"{field}_raw"] = acquired[f"{field}_raw"]
+                        row[f"{field}_is_exact"] = acquired[f"{field}_is_exact"]
+                        row.setdefault("scraped_at", observed_at)
+                    filled[field] += 1
+            available = sum(row.get(field) not in (None, "") for field in ENRICH_FIELDS)
+            status = acquired.get("status")
+            if not status:
+                status = "complete" if available == len(ENRICH_FIELDS) else ("partial" if available else "not_visible")
+            detail = acquired.get("detail", "")
+            row.update(
+                profile_checked_at=observed_at, profile_check_source=source,
+                profile_check_status=status, profile_check_detail=detail,
+                profile_check_fields=",".join(ENRICH_FIELDS),
+            )
+        else:
+            if any(metric in acquired for metric in LABELS):
+                acquired["scraped_at"] = observed_at
+            row = merge_result(previous, acquired)
+            status = row["status"]
+            detail = row.get("detail", "")
         results[brand] = row
         save_results(args.output, fields, results)
 
-        status = row["status"]
         statuses[status] += 1
-        detail = f" ({row['detail']})" if row.get("detail") else ""
+        detail = f" ({detail})" if detail else ""
         print(f"{index + 1}/{len(pending)} @{brand}: {status}{detail}", flush=True)
         unreadable = unreadable + 1 if status == "profile_unreadable" else 0
         if not args.offline:
@@ -575,7 +775,8 @@ def collect_batch(args, fields, results, pending, fetch):
                 if status == "login_required":
                     suggestion = (
                         "Refresh the browser session with --login before resuming."
-                        if args.browser_state else "Use --login and --browser-state to resume with a signed-in browser."
+                        if args.browser_state
+                        else "Instagram is requiring sign-in. Resume when public access returns, or use --offline with saved pages."
                     )
                     print(suggestion, file=sys.stderr)
                 stopped = True
@@ -583,6 +784,12 @@ def collect_batch(args, fields, results, pending, fetch):
             if index + 1 < len(pending):
                 time.sleep(args.delay)
 
+    if args.enrich_profiles:
+        print(
+            f"Filled profile names: {filled['profile_name']} | "
+            f"Profile text: {filled['profile_text']} | Categories: {filled['category']}"
+        )
+        print(f"Filled followers: {filled['followers']} | Followees: {filled['followees']} | Posts: {filled['posts']}")
     print(f"Summary: {dict(statuses)} | Output: {args.output}")
     return int(stopped)
 
@@ -598,11 +805,13 @@ def main():
     source.add_argument("--browser-state", type=Path, nargs="?", const=BROWSER_STATE, metavar="PATH",
                         help="Fetch profiles through Chromium using a session saved with --login.")
     source.add_argument("--export-apify", action="store_true", help="Print Apify input JSON for missing profiles.")
-    source.add_argument("--import-apify", type=Path, metavar="CSV", help="Fill missing values from an Apify profile CSV.")
+    source.add_argument("--import-apify", type=Path, nargs="+", metavar="CSV",
+                        help="Fill missing values from one or more Apify profile CSVs.")
+    source.add_argument("--clean-data", action="store_true", help="Normalize the result CSV and merge local Apify archives.")
     parser.add_argument("--html-dir", type=Path, default=SCRAPER_DIR / "ig_profile_html")
     parser.add_argument(
         "--categories", type=Path,
-        help="Supplement categories from a brand_id/brand_category CSV or an Apify profile CSV.",
+        help="Supplement categories from a brand_id/category CSV or an Apify profile CSV.",
     )
     parser.add_argument("--brand", action="append", help="Process a handle from the input. Repeat for more handles.")
     parser.add_argument("--limit", type=int, help="Maximum number of profiles to attempt.")
@@ -610,15 +819,19 @@ def main():
     parser.add_argument("--refresh", action="store_true", help="Recheck profiles that already have results.")
     parser.add_argument("--include-missing-category", action="store_true",
                         help="Include profiles with complete counts but no category in an Apify export.")
+    parser.add_argument("--enrich-profiles", action="store_true",
+                        help="Fill blank profile names, bios, categories and counts from Instagram pages.")
     args = parser.parse_args()
     if (args.limit is not None and args.limit < 1) or not (0 <= args.delay < float("inf")):
         parser.error("--limit must be positive and --delay must be finite and nonnegative")
     if any(path and path.resolve() == args.output.resolve() for path in (
-        args.input, args.categories, args.browser_state, args.login, args.import_apify,
+        args.input, args.categories, args.browser_state, args.login, *(args.import_apify or ()),
     )):
         parser.error("--output must differ from input and browser state paths")
     if args.include_missing_category and not args.export_apify:
         parser.error("--include-missing-category requires --export-apify")
+    if args.enrich_profiles and (args.clean_data or args.import_apify or args.export_apify or args.login):
+        parser.error("--enrich-profiles requires public HTML, --offline, or --browser-state")
 
     try:
         if args.login:
