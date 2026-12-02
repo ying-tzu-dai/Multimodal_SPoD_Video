@@ -1,0 +1,12 @@
+﻿status,account_type,accounts
+account_not_found,,148
+brand,brand,1464
+brand,government,35
+brand,ip,18
+brand,nonprofit,19
+non_brand,individual_business,152
+non_brand,individual_creator,581
+non_brand,media_or_event,83
+non_brand,other,13
+non_brand,unknown,7
+not_in_table,,7
