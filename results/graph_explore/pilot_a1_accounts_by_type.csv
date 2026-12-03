@@ -1,0 +1,9 @@
+﻿status,account_type,accounts
+account_not_found,,4
+brand,brand,35
+brand,government,2
+brand,nonprofit,1
+non_brand,individual_business,7
+non_brand,individual_creator,12
+non_brand,media_or_event,2
+not_in_table,,1
