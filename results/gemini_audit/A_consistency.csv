@@ -4,3 +4,4 @@ isEndorsement=False 但有 endorsementObject,285
 isEndorsement=True 但 endorsementMethod 不符格式,47
 videoGenre=Promotion 但 isEndorsement=False,11
 isEndorsement=True 且業配對象是網紅自己,765
+isEndorsement = False 但業配對象有網紅自己,2
