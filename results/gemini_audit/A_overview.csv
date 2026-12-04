@@ -1,0 +1,9 @@
+﻿,value
+posts（≤5 分鐘的影片，v20 prompt 未處理更長的影片）,19116.0
+influencers,195.0
+gemini_sponsored,9149.0
+gemini_sponsored_rate,0.479
+畫面上有揭露詞（Gemini 看得到）,0.116
+caption 有揭露詞（Gemini 沒看到）,0.142
+caption 有任何商業線索（揭露 / @ / CTA）,0.314
+brandLogos 非空,0.693

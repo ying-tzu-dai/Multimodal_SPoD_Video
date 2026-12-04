@@ -1,0 +1,12 @@
+﻿,odds_ratio,ci_low,ci_high,p,seen_by_gemini
+Intercept,0.02,0.01,0.042,0.0,—
+onscreen_disclosure,1.75,1.364,2.245,0.0,yes
+onscreen_slogan,2.291,1.75,2.999,0.0,yes
+has_brand_logo,10.171,7.407,13.967,0.0,yes
+self_logo_only,5.121,2.24,11.705,0.0,yes
+place_logo_any,0.815,0.153,4.353,0.811,yes
+platform_logo_any,1.061,0.712,1.583,0.77,yes
+T_disclosure,2.843,1.991,4.059,0.0,no (caption)
+A_at_account,2.28,1.554,3.346,0.0,no (caption)
+C_cta,3.18,1.659,6.097,0.0,no (caption)
+log_dur,1.374,1.114,1.694,0.003,yes
