@@ -20,8 +20,8 @@ from pydantic import BaseModel
 # ===== 設定 =====
 PROJECT = Path("/home/yingtzudai/Multimodal_SPoD_Video")
 INPUT_CSV = PROJECT / "data/ig_brand_info.csv"
-PROMPT_FILE = PROJECT / "prompts/brand_classification_v2.md"
-PROMPT_VERSION = "v2"
+PROMPT_FILE = PROJECT / "prompts/brand_classification_v3.md"
+PROMPT_VERSION = "v3"
 OUT_DIR = PROJECT / "data/brand_classification"
 RAW_DIR = OUT_DIR / f"raw_{PROMPT_VERSION}"   # 不同版本的原始回覆分開存，避免誤用舊結果
 MODEL = "gemini-3.5-flash-lite"
@@ -79,6 +79,7 @@ class EntityMethod(str, enum.Enum):
     separated_product_line = "separated_product_line"
     official_organization_name = "official_organization_name"
     media_event_name = "media_event_name"
+    business_name = "business_name"
     not_applicable = "not_applicable"
 
 
@@ -230,6 +231,8 @@ def main():
     out.loc[out["brand_id"].isin(all_missing), "gemini_status"] = "missing"
     out["model"] = MODEL
     out["prompt_version"] = PROMPT_VERSION
+    BRAND_TYPES = ["brand", "ip", "government", "nonprofit", "individual_business"]
+    out["is_brand"] = out["account_type"].isin(BRAND_TYPES)      # 依類型重新計算，不完全依賴 Gemini 填的 is_brand
     out = add_entity_account(out)
 
     suffix = f"_limit{args.limit}" if args.limit else ""

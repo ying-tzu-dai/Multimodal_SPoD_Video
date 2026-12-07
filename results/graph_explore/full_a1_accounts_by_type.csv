@@ -1,12 +1,12 @@
-﻿status,account_type,accounts
-account_not_found,,148
-brand,brand,1464
-brand,government,35
-brand,ip,18
-brand,nonprofit,19
-non_brand,individual_business,152
-non_brand,individual_creator,581
-non_brand,media_or_event,83
-non_brand,other,13
-non_brand,unknown,7
-not_in_table,,7
+﻿status,account_type,accounts,example_accounts
+account_not_found,,148,"amber13732 (12), cosme (9), aaa_rody (8)"
+brand,brand,1464,"gopower_tw (95), itsonion.co (91), teamjoined (91)"
+brand,government,35,"nmnstw (10), moa_taiwan (4), purenewzealand (3)"
+brand,ip,18,"squidgamenetflix (8), pokemon_taiwan (4), strangerthingstv (4)"
+brand,nonprofit,19,"twspca (4), holigatw (3), 510dream (1)"
+non_brand,individual_business,152,"momanddad_story (13), sdung.stone (10), amy.planner.mc (8)"
+non_brand,individual_creator,581,"luseeyalu (108), 0901_gary (95), janiwants543 (91)"
+non_brand,media_or_event,83,"dacon.come (6), gima_arf (6), thekingofnightmarket (4)"
+non_brand,other,13,"imserioustudio (3), cody_06_04 (2), doubletisoppo (2)"
+non_brand,unknown,7,"jerrimy1219 (2), africanlynx (1), hsuanliu_ (1)"
+not_in_table,,7,"gmail.com (14), porticomedia.com (2), azure4u.com (1)"
