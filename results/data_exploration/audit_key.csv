@@ -1,0 +1,51 @@
+﻿audit_id,media_id,username,audit_group,判斷理由,gemini_label
+A001,903850645757127,dinter_1126,確定業配｜推廣他人活動,"強推廣字眼：['開賣']；推廣證據句：👉 和特哥一起關注開賣時間 https://msi.gm/S82F0F9D；Gemini endorsementObject：['MSI', 'MPG 272URX QD-OLED']；caption 品牌名：['MSI Gaming']；畫面品牌名：['MSI Gaming']；brandLogos：['Facebook', 'MSI', 'Timberland']",業配
+A002,1174790671216838,coffee_time_corgi,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A003,881739781231067,sandykaka_,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A004,2363964367379540,aottergirls,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A005,1212268807196836,arielsvlog_816,確定業配｜推廣他人活動,"強推廣字眼：['售票', '開賣']；推廣證據句：7欸night音樂會開賣倒數一天🙃；Gemini endorsementObject：['Klook', '7欸night']；導購／價格字眼：['789元', '購買']；caption 品牌名：['Klook', 'LINE Pay']；畫面品牌名：['Ariel', 'Klook']；brandLogos：['7欸night', 'Klook']",業配
+A006,2072593313530811,shaogao,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A007,1420594478997626,emmy_on_earth,確定業配｜揭露字眼,揭露字眼 T1（畫面）：['感謝 贊助']；模糊字眼 T3（畫面）：['贊助']；寬鬆推廣字眼：['鎖定']；brandLogos：['YouTube'],非業配
+A008,922989290304687,imseriou,確定業配｜揭露字眼,"揭露字眼 T1（畫面）：['由冠軍建材贊助']；模糊字眼 T3（畫面）：['贊助']；寬鬆推廣字眼：['播出']；Gemini endorsementObject：['冠軍建材']；brandLogos：['冠軍建材', '超認真少年']",業配
+A009,887359040684863,ladyflavor_nowpo,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A010,1588575202466196,shasha77.daily,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['本集節目與「生鮮時書」合作']；模糊字眼 T3（caption）：['合作']；寬鬆推廣字眼：['播出', '課程']；導購／價格字眼：['300 元', '優惠', '購買', '連結', '限時']",非業配
+A011,1591797558729307,2uncle987,確定業配｜推廣他人活動,"強推廣字眼：['開賣']；推廣證據句：全程台灣製🇹🇼的hahababy保養品系列今天要開賣啦~😍😍😍；Gemini endorsementObject：['Haha Baby']；caption 品牌名：['hahababy']；brandLogos：['Adidas', 'Brookfield Ametek', 'Galilei', 'Haha Baby']",業配
+A012,1692267782145553,shasha77.daily,確定業配｜推廣他人活動,"模糊字眼 T3（caption）：['合作', '廣告']；強推廣字眼：['開放報名']；推廣證據句：像是最近 LEXUS MY FILM 短影音生活影展在開放報名.；Gemini endorsementObject：['LEXUS']；導購／價格字眼：['官網']；caption 品牌名：['LEXUS']；畫面品牌名：['LEXUS']；brandLogos：['Apple', 'LEXUS', 'TikTok', 'YouTube']",業配
+A013,918420264105117,nanaciaociao,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['本篇與「可口可樂公司」合作']；模糊字眼 T3（caption）：['合作']；寬鬆推廣字眼：['活動']；Gemini endorsementObject：['Coca-Cola']；導購／價格字眼：['購買']；@ 帳號：['cocacola_tw']；caption 品牌名：['cocacola_tw', '可口可樂®']；brandLogos：['Coca-Cola', 'Nike']",業配
+A014,2300569317134532,hahatai_official,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['業配內容']；模糊字眼 T3（caption）：['業配']；brandLogos：['哈哈台', '自由時報']",非業配
+A015,1131221845711918,stanley_sportslife,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#PR']；模糊字眼 T3（caption）：['PR']；寬鬆推廣字眼：['活動']；Gemini endorsementObject：['MLB PRO SPIRIT', 'KONAMI']；導購／價格字眼：['連結']；@ 帳號：['mlbprospirit']；caption 品牌名：['MLB PRO SPIRIT', 'MLBPROSPIRIT', 'mlbprospirit']；畫面品牌名：['MLB PRO SPIRIT', '台南Josh']；brandLogos：['Dodgers', 'KONAMI', 'MLB PRO SPIRIT']",業配
+A016,4126920387638633,neneko.n,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A017,1619427955868006,taiwanniu421,確定業配｜揭露字眼,揭露字眼 T2（畫面）：['公關品']；Gemini endorsementObject：['Dasique']；brandLogos：['Dasique'],業配
+A018,938759448684217,japanuts,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#PR']；模糊字眼 T3（caption）：['PR']；寬鬆推廣字眼：['演唱會', '門票']；導購／價格字眼：['連結']；@ 帳號：['japanuts']；caption 品牌名：['DHC']；畫面品牌名：['DHC']；brandLogos：['DHC', 'Don Quijote', 'KAO', 'Liese', 'Lion', 'i factory']",非業配
+A019,1627903558364043,joemanweng,確定業配｜推廣他人活動,"強推廣字眼：['開賣']；推廣證據句：大家 7-11 記得搶 10/23 開賣.；Gemini endorsementObject：['Fuggler', '7-11']；@ 帳號：['pptoys.tw']；caption 品牌名：['pptoys.tw']；brandLogos：['7-11', 'Fuggler']",業配
+A020,773748891838803,k3okii,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A021,748984561241271,sanyuan_japan,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#PR']；模糊字眼 T3（caption）：['PR']；Gemini endorsementObject：['SUGI 藥局']；導購／價格字眼：['折扣']；@ 帳號：['sugidrug_tw']；caption 品牌名：['SUGI藥局', 'sugidrug_tw']；畫面品牌名：['SUGI藥局']；brandLogos：['IROKA', 'Kincho', 'Mori Mori Slim', 'Nivea', 'SUGI 藥局']",業配
+A022,937701698778577,kai_makeup_,確定業配｜揭露字眼,揭露字眼 T2（畫面）：['公關品']；Gemini endorsementObject：['ARMANI']；brandLogos：['ARMANI'],業配
+A023,871808842292484,lilyflute,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A024,2473380359735617,ala780705,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A025,865130652982682,joemanweng,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A026,2013000292937118,kaoru_0409,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#PR']；模糊字眼 T3（caption）：['PR']；Gemini endorsementObject：['Don Quijote', 'ByUR', 'Biore', 'Suisai', 'Morinaga']；brandLogos：['Biore', 'ByUR', 'Don Quijote', 'Laundrin', 'Lavons', 'Morinaga', 'Suisai', 'Tomica', 'Uta-ma-ro']",業配
+A027,1605676590373735,riceandshine.co,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['感謝爸媽當時贊助']；模糊字眼 T3（caption）：['贊助']；Gemini endorsementObject：['Apple', 'iPhone 16 Pro Max', 'Apple Watch']；caption 品牌名：['Apple']；畫面品牌名：['Apple']；brandLogos：['Apple']",業配
+A028,872855108973430,peeta.gege,確定業配｜推廣他人活動,"強推廣字眼：['購票方式']；推廣證據句：購票方式 | 搜尋 KLOOK 「STEPC WAVE PARTY」.；Gemini endorsementObject：['STEPC Wave Party', 'KLOOK']；@ 帳號：['stepc.waveparty']；caption 品牌名：['KLOOK', 'stepc.waveparty']；畫面品牌名：['KLOOK']；brandLogos：['KLOOK', 'VERVE']",業配
+A029,1501797125285542,zxsdexz,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A030,1292919622708315,3ctim,確定業配｜推廣他人活動,"強推廣字眼：['開賣']；推廣證據句：但是還是太多人在下面留言 所以我決定今天在開賣日 我直接呢用我們這四家 這是我們家的保貼(金鋼盾) 這是MAGEASY 還有imos.；Gemini endorsementObject：['imos', 'MAGEASY', '藍光盾', '金鋼盾']；caption 品牌名：['apple']；brandLogos：['MAGEASY', 'imos', '藍光盾', '金鋼盾']",業配
+A031,1402534394341623,jasondchen,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A032,2589516534764030,onionman__,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['本影片與LINE Bank 友感帳戶合作']；模糊字眼 T3（caption）：['合作']；寬鬆推廣字眼：['門票']；Gemini endorsementObject：['LINE Bank']；導購／價格字眼：['$1', '3000元', '限時']；caption 品牌名：['LINE']；畫面品牌名：['LINE']；brandLogos：['LINE Bank']",業配
+A033,1464368211796649,mr.joehobby,確定業配｜推廣他人活動,"強推廣字眼：['售票連結', '開賣']；推廣證據句：售票連結🔗 https://taiwanreptilefestival.kktix.cc/events/taiwanreptilefestival-copy-3；Gemini endorsementObject：['Taiwan Reptile Festival']；導購／價格字眼：['連結']；brandLogos：['Geologic', 'Godzilla', 'MLB']",業配
+A034,914193018033274,anjouclever,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#PR']；模糊字眼 T3（caption）：['PR']；Gemini endorsementObject：['GU']；導購／價格字眼：['520元', '優惠']；@ 帳號：['gu_global']；caption 品牌名：['gu_global']；brandLogos：['GU']",業配
+A035,851801961238745,uni_catto,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A036,26220197440981861,kart_wang,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#pr']；模糊字眼 T3（caption）：['pr']；Gemini endorsementObject：['Tokyo Disney Resort', 'Disney .co Gifts']；畫面品牌名：['Disney']；brandLogos：['Disney']",業配
+A037,1276250431031515,chuchumei__,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A038,894684720405347,0_shufen,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A039,1601026071201786,thechef_fred,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A040,2345753715933560,yga0721,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A041,25761786460130006,gu_yuze,確定業配｜推廣他人活動,"強推廣字眼：['開賣']；推廣證據句：TEAMJOINED👉🏻M-life實體搶先開賣、東區門市開幕；Gemini endorsementObject：['TEAMJOINED']；@ 帳號：['teamjoined', 'teamjoined_tpe_east']；caption 品牌名：['TEAMJOINED', 'teamjoined', 'teamjoined_tpe_east']；畫面品牌名：['TEAMJOINED']；brandLogos：['TEAMJOINED']",業配
+A042,1653243395706505,hsin0126,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A043,1962514677806370,hanhanpovideo,確定業配｜推廣他人活動,"強推廣字眼：['正式開賣', '開賣']；推廣證據句：我跟千千還有PAZZO聯名款開賣嘍；Gemini endorsementObject：['PAZZO', 'Tomodachi系列']；導購／價格字眼：['主頁', '購買', '連結']；@ 帳號：['khshu_', 'pazzo']；caption 品牌名：['PAZZO', 'pazzo']；畫面品牌名：['PAZZO']；brandLogos：['PAZZO', 'Tomodachi']",業配
+A044,1497863419010961,nickwang1988,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A045,1481096953416968,602avenue,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['本貼文與台新銀行合作']；模糊字眼 T3（caption）：['合作', '廣告']；寬鬆推廣字眼：['活動']；Gemini endorsementObject：['Taishin Bank', 'bb.q CHICKEN']；導購／價格字眼：['000元', 'NT$1', '優惠', '官網', '連結']；caption 品牌名：['INNISFREE', 'KKday']；brandLogos：['CU', 'GS25', 'Olive Young', 'Taishin Bank', 'bb.q CHICKEN']",業配
+A046,26034850546201272,walkerdad1228,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#PR']；模糊字眼 T3（caption）：['PR']；Gemini endorsementObject：['S-SELECT', 'Pokka Sapporo', 'Ora2', 'SUGI Pharmacy']；導購／價格字眼：['折扣']；@ 帳號：['sugidrug_tw']；caption 品牌名：['SUGI藥局', 'sugidrug_tw', '全家']；畫面品牌名：['SUGI藥局', '全家']；brandLogos：['Ora2', 'Pokka Sapporo', 'S-SELECT', 'SUGI Pharmacy']",業配
+A047,937883451917731,eatzzz7,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#PR']；模糊字眼 T3（caption）：['PR']；Gemini endorsementObject：['LuLuLun']；@ 帳號：['cosme']；caption 品牌名：['cosme']；brandLogos：['@cosme', 'LuLuLun']",業配
+A048,1305229074748351,thetiffanychen,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['#AD']；Gemini endorsementObject：['BIODERMA Atoderm Huile de douche', 'BIODERMA Atoderm Gel douche', 'BIODERMA Atoderm Crème de douche']；導購／價格字眼：['官網', '購買']；@ 帳號：['bioderma_taiwan']；caption 品牌名：['BIODERMA', 'bioderma_taiwan', '全家']；畫面品牌名：['BIODERMA', '全家']；brandLogos：['BIODERMA']",業配
+A049,2110536749742113,xiucao.han,確定非業配,符合確定非業配全部條件（沒有 @、品牌名稱、logo、揭露字眼、推廣／導購字眼、自稱非業配，endorsementObject 為空）,非業配
+A050,1586846299227026,k3okii,確定業配｜揭露字眼,"揭露字眼 T1（caption）：['本篇與「可口可樂」合作']；模糊字眼 T3（caption）：['合作']；寬鬆推廣字眼：['活動']；Gemini endorsementObject：['Coca-Cola']；@ 帳號：['cocacola_tw']；caption 品牌名：['CocaCola', 'cocacola_tw']；畫面品牌名：['Coca-Cola']；brandLogos：['Coca-Cola', 'FOODMARKS']",業配
