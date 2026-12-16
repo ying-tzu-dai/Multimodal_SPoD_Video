@@ -1,24 +1,24 @@
-﻿brand_category,accounts,entities
-Beauty & Personal Care,294,286
-Restaurant & Cafe,203,202
-Retail & E-commerce,178,175
-Fashion & Luxury,165,159
-Food & Beverage,161,159
-Travel & Hospitality,122,118
-Health & Fitness,86,86
-Consumer Electronics & Tech,81,78
-Home & Living,75,75
-"Arts, Events & Experiences",70,69
-Automotive & Mobility,36,34
-Government,32,32
-Education,30,30
-Entertainment & Media,24,22
-Gaming,23,21
-Telecom & Internet Services,22,21
-Toys & Collectibles,20,19
-Nonprofit / NGO,19,18
-Baby & Kids,16,16
-IP & Character Franchise,16,14
-Finance & Insurance,13,13
-Pets,7,7
-Other,3,3
+﻿brand_category,accounts,entities,example_accounts
+Beauty & Personal Care,294,286,"kaibeauty_official (20), watsonstaiwan (16), diorbeauty (12)"
+Restaurant & Cafe,203,202,"mcdonaldstw (10), cocotea.tw (5), kfctaiwan (5)"
+Retail & E-commerce,178,175,"shopee_tw (36), wstyle2016 (33), vg.taiwan (28)"
+Fashion & Luxury,165,159,"teamjoined (91), chanelofficial (13), ob_design (13)"
+Food & Beverage,161,159,"itsonion.co (91), ubereats_tw (11), foodpanda_taiwan (8)"
+Travel & Hospitality,122,118,"dbc.taiwan (9), skyhorsetw (9), denwell.moment (8)"
+Health & Fitness,86,86,"gopower_tw (95), guard.tw (87), stepx.fitness (85)"
+Consumer Electronics & Tech,81,78,"miko3c168 (57), insta360 (19), samsungtaiwan (18)"
+Home & Living,75,75,"doublelife_taiwan (8), sleepytofu_tw (8), philipshomelivingtw (6)"
+"Arts, Events & Experiences",70,69,"amy.planner.mc (8), bolan_studio (8), thestagephotography (8)"
+Automotive & Mobility,36,34,"mercedesbenztw (7), tesla.taiwan (7), nhkhelmet.taiwan (6)"
+Government,32,32,"nmnstw (10), moa_taiwan (4), purenewzealand (3)"
+Education,30,30,"speak_zh (7), ioutback100 (4), shifu.tw (3)"
+Entertainment & Media,24,22,"netflixtw (22), universalpicturestwn (7), osakehero_ltd (4)"
+Gaming,23,21,"moba.garena.tw (7), tosm_tw (7), playstationtaiwan (5)"
+Telecom & Internet Services,22,21,"linevoomtw (10), taiwanmobile_official (8), 173_esim (4)"
+Toys & Collectibles,20,19,"legotw_official (13), popmarttw (11), beast_kingdom (9)"
+Nonprofit / NGO,19,18,"twspca (4), holigatw (3), 510dream (1)"
+Baby & Kids,16,16,"cuboai_taiwan (2), huggies_tw (2), ianbaby.official (2)"
+IP & Character Franchise,16,14,"squidgamenetflix (8), strangerthingstv (4), godzilla_asia (3)"
+Finance & Insurance,13,13,"cube.tw (8), fubon_ig (4), 97ex_zh (2)"
+Pets,7,7,"royalcanintaiwan (2), furbo_taiwan_official (1), ipaw_tw (1)"
+Other,3,3,"bespokemkad (1), fengmingmover (1), moving_lab (1)"
