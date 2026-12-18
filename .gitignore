@@ -42,3 +42,4 @@ outputs/
 # OS temporary files
 .DS_Store
 Thumbs.db
+features/video/cache/
