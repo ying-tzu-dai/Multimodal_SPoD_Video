@@ -1,0 +1,49 @@
+{
+ "matrix": {
+  "M0": "{\"aspects\": [\"struct\"], \"graph\": \"spod_nodur\", \"w_l\": 0.0001}",
+  "M1": "{\"aspects\": [\"text\", \"graph\", \"struct\"], \"graph\": \"spod_nodur\", \"w_l\": 0.0001}",
+  "M2": "{\"aspects\": [\"text\", \"graph\", \"struct\", \"video\"], \"graph\": \"spod_nodur\", \"video\": \"disc\", \"w_l\": 0.0001}",
+  "M3": "{\"aspects\": [\"text\", \"graph\", \"struct\", \"video\"], \"graph\": \"spod_nodur\", \"video\": \"alltext\", \"w_l\": 0.0001}",
+  "M4a": "{\"aspects\": [\"text\", \"graph\", \"struct\", \"video\"], \"graph\": \"spod_nodur\", \"video\": \"randctrl\", \"w_l\": 0.0001}",
+  "M4b": "{\"aspects\": [\"text\", \"graph\", \"struct\", \"video\"], \"graph\": \"spod_nodur\", \"video\": \"raw\", \"w_l\": 0.0001}"
+ },
+ "main": "M2",
+ "comparisons": [
+  [
+   "M2",
+   "M1"
+  ],
+  [
+   "M1",
+   "M0"
+  ],
+  [
+   "M3",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M4a",
+   "M1"
+  ],
+  [
+   "M4b",
+   "M2"
+  ]
+ ],
+ "primary_metric": "paired ΔAP on blind uncertain (consensus labels)",
+ "secondary": [
+  "ΔAUROC",
+  "ΔBrier",
+  "sensitivity",
+  "specificity",
+  "F1 at val-F1 threshold"
+ ],
+ "ci": "influencer-cluster bootstrap, B = 2000",
+ "graph_mode": "inductive",
+ "lexicon": "184c763a81",
+ "created": "2026-12-21T08:41:34"
+}
